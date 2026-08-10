@@ -1,0 +1,1123 @@
+/**
+ * SLAM PICK — 랜딩 페이지 스타일 (케이스북 방향)
+ *
+ * 모든 선택자는 .lp- 로 시작합니다. 대시보드/어드민 등 기존 페이지와
+ * 절대 충돌하지 않도록 네임스페이스를 분리했습니다.
+ */
+
+.lp {
+  --paper: #ffffff;
+  --ink: #121212;
+  --ink-soft: #3d3a36;
+  --grey: #8b857e;
+  --rule: #e2dfda;
+  --pale: #f4f2ef;
+  --ox: #7a1c2b;
+
+  --serif: "Nanum Myeongjo", "Noto Serif KR", "Noto Serif CJK KR", "AppleMyungjo",
+    "Batang", serif;
+  --sans: "Pretendard", "Pretendard Variable", -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.lp *,
+.lp *::before,
+.lp *::after {
+  box-sizing: border-box;
+}
+
+/* 한글은 단어 중간에서 끊기면 가독성이 크게 떨어집니다.
+   keep-all 로 어절 단위 줄바꿈을 강제하고, 긴 영문/숫자만 예외로 흘립니다. */
+.lp h1,
+.lp h2,
+.lp h3,
+.lp h4,
+.lp p,
+.lp span,
+.lp button,
+.lp label {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* grid/flex 자식이 콘텐츠 폭 때문에 넘치는 것을 방지 */
+.lp-planner > *,
+.lp-case > *,
+.lp-deck > *,
+.lp-cta > * {
+  min-width: 0;
+}
+
+.lp-serif {
+  font-family: var(--serif);
+  font-weight: 400;
+}
+.lp-mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-wrap {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 44px;
+}
+
+.lp :focus-visible {
+  outline: 2px solid var(--ox);
+  outline-offset: 3px;
+}
+
+/* ── 네비게이션 ───────────────────────────────── */
+
+.lp-nav {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--ink);
+}
+.lp-nav .lp-wrap {
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lp-logo {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--ink);
+  font-family: var(--sans);
+}
+.lp-navlinks {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+}
+.lp-navlinks button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: inherit;
+  letter-spacing: inherit;
+  color: var(--grey);
+  font-family: var(--sans);
+  padding: 4px 0;
+  transition: color 0.15s;
+}
+.lp-navlinks button:hover {
+  color: var(--ink);
+}
+.lp-navlinks button.lp-navcta {
+  color: var(--ox);
+  font-weight: 700;
+}
+
+/* ── 히어로 ───────────────────────────────────── */
+
+.lp-hero {
+  padding: 96px 0 62px;
+}
+.lp-issue {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--ox);
+  font-weight: 700;
+}
+.lp-h1 {
+  margin: 28px 0 0;
+  font-size: clamp(30px, 5.4vw, 74px);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+.lp-h1 u {
+  text-decoration: none;
+  border-bottom: 3px solid var(--ox);
+  padding-bottom: 2px;
+}
+.lp-deck {
+  margin-top: 34px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  border-top: 1px solid var(--rule);
+  padding-top: 26px;
+}
+.lp-deck > p {
+  font-size: 15.5px;
+  line-height: 2;
+  color: var(--ink-soft);
+  margin: 0;
+}
+.lp-statrow {
+  display: flex;
+  gap: 44px;
+  align-items: flex-start;
+}
+.lp-stat-v {
+  font-size: 44px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.lp-stat-v sup {
+  font-size: 19px;
+  vertical-align: super;
+  color: var(--ox);
+}
+.lp-stat-k {
+  font-size: 11.5px;
+  color: var(--grey);
+  margin-top: 11px;
+  letter-spacing: 0.06em;
+}
+
+/* ── 예산 플래너 ──────────────────────────────── */
+
+.lp-planner {
+  margin-top: 56px;
+  background: var(--pale);
+  padding: 40px 44px;
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 56px;
+  align-items: start;
+  scroll-margin-top: 90px;
+}
+.lp-planner-kicker {
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: var(--ox);
+  font-weight: 700;
+}
+.lp-planner h2 {
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 400;
+  margin: 14px 0 0;
+  line-height: 1.5;
+}
+.lp-planner-lede {
+  font-size: 13.5px;
+  color: var(--grey);
+  margin: 12px 0 0;
+  line-height: 1.8;
+}
+
+.lp-goals {
+  margin-top: 28px;
+}
+.lp-goals-label {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--grey);
+  margin-bottom: 12px;
+}
+.lp-goal-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lp-goal {
+  font-size: 13px;
+  padding: 9px 15px;
+  border: 1px solid var(--rule);
+  background: #fff;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-family: var(--sans);
+  transition: all 0.15s;
+}
+.lp-goal:hover {
+  border-color: var(--grey);
+}
+.lp-goal[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+/* 배분 결과 표 */
+.lp-alloc {
+  margin-top: 30px;
+  border-top: 1px solid var(--rule);
+}
+.lp-alloc-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 18px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.lp-alloc-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+.lp-alloc-name span {
+  display: block;
+  font-size: 11px;
+  color: var(--grey);
+  font-weight: 400;
+  margin-top: 4px;
+}
+.lp-stepper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.lp-stepper button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--rule);
+  background: #fff;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--ink);
+  font-family: var(--sans);
+  transition: all 0.15s;
+}
+.lp-stepper button:hover:not(:disabled) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.lp-stepper button:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+.lp-stepper .lp-qty {
+  min-width: 46px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+.lp-alloc-cost {
+  min-width: 108px;
+  text-align: right;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.lp-alloc-cost.lp-zero {
+  color: var(--grey);
+  font-weight: 400;
+}
+
+/* 우측 예산 입력 카드 */
+.lp-field {
+  background: #fff;
+  border: 1px solid var(--ink);
+  padding: 22px 24px;
+  position: sticky;
+  top: 90px;
+}
+.lp-field-label {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--grey);
+}
+.lp-input-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 9px;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 12px;
+}
+.lp-input-row input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: none;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+}
+.lp-input-row input::placeholder {
+  color: #c9c4bd;
+}
+.lp-input-row .lp-unit {
+  font-size: 13px;
+  color: var(--grey);
+}
+.lp-presets {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.lp-presets button {
+  font-size: 11.5px;
+  padding: 6px 11px;
+  border: 1px solid var(--rule);
+  background: #fff;
+  color: var(--grey);
+  cursor: pointer;
+  font-family: var(--sans);
+  transition: all 0.15s;
+}
+.lp-presets button:hover,
+.lp-presets button[aria-pressed="true"] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.lp-out {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.lp-out-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.lp-out-row b {
+  font-weight: 700;
+  font-size: 14px;
+}
+.lp-out-row.lp-over b {
+  color: var(--ox);
+}
+.lp-warn {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ox);
+  background: #fbf4f5;
+  border-left: 2px solid var(--ox);
+  padding: 10px 12px;
+}
+.lp-btn {
+  margin-top: 16px;
+  width: 100%;
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  padding: 16px;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.lp-btn:hover:not(:disabled) {
+  background: var(--ox);
+}
+.lp-btn:disabled {
+  background: #cfcac3;
+  cursor: not-allowed;
+}
+.lp-btn-ghost {
+  margin-top: 8px;
+  width: 100%;
+  background: none;
+  border: 1px solid var(--rule);
+  padding: 12px;
+  font-size: 12.5px;
+  color: var(--grey);
+  cursor: pointer;
+  font-family: var(--sans);
+  transition: all 0.15s;
+}
+.lp-btn-ghost:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* ── 케이스 섹션 ──────────────────────────────── */
+
+.lp-sec {
+  padding: 100px 0 0;
+  scroll-margin-top: 80px;
+}
+.lp-shead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 16px;
+}
+.lp-shead h2 {
+  font-size: 15px;
+  letter-spacing: 0.26em;
+  font-weight: 700;
+  margin: 0;
+}
+.lp-shead span {
+  font-size: 12px;
+  color: var(--grey);
+}
+
+.lp-case {
+  display: grid;
+  grid-template-columns: 52px 1fr 400px;
+  gap: 40px;
+  padding: 56px 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: start;
+}
+.lp-case:last-child {
+  border-bottom: 1px solid var(--ink);
+}
+.lp-cno {
+  font-size: 13px;
+  color: var(--ox);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding-top: 8px;
+}
+.lp-case h3 {
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  margin: 0;
+}
+.lp-cen {
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  color: var(--grey);
+  margin-top: 12px;
+  font-weight: 600;
+}
+.lp-ctext {
+  font-size: 15px;
+  line-height: 2.05;
+  color: var(--ink-soft);
+  margin: 20px 0 0;
+  max-width: 46ch;
+}
+.lp-cmeta {
+  margin-top: 26px;
+  display: flex;
+  gap: 34px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--rule);
+  padding-top: 20px;
+}
+.lp-cm-k {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--grey);
+}
+.lp-cm-v {
+  font-size: 17px;
+  font-weight: 600;
+  margin-top: 7px;
+  letter-spacing: -0.01em;
+}
+.lp-cm-v.lp-ox {
+  color: var(--ox);
+}
+.lp-cm-v.lp-soldout {
+  color: var(--grey);
+}
+.lp-cadd {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.lp-cadd button {
+  background: none;
+  border: 1px solid var(--ink);
+  padding: 12px 22px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--sans);
+  color: var(--ink);
+  transition: all 0.15s;
+}
+.lp-cadd button:hover:not(:disabled) {
+  background: var(--ink);
+  color: #fff;
+}
+.lp-cadd button:disabled {
+  border-color: var(--rule);
+  color: var(--grey);
+  cursor: not-allowed;
+}
+.lp-cadd .lp-incart {
+  font-size: 12.5px;
+  color: var(--ox);
+  font-weight: 600;
+}
+
+/* 레퍼런스 플레이트 */
+.lp-plate {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lp-shots {
+  display: flex;
+  gap: 10px;
+}
+.lp-frame {
+  flex: 1 1 0;
+  /* 레퍼런스가 2개인 유형도 3개인 유형과 같은 크기를 유지하도록 상한을 둡니다 */
+  max-width: 126px;
+  aspect-ratio: 9 / 14;
+  background: var(--pale);
+  border: 1px solid var(--rule);
+  position: relative;
+  cursor: pointer;
+  padding: 0;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+.lp-frame:hover {
+  border-color: var(--ink);
+}
+.lp-frame-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 0;
+  height: 0;
+  border-left: 13px solid rgba(18, 18, 18, 0.28);
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  transition: border-left-color 0.15s;
+}
+.lp-frame:hover .lp-frame-play {
+  border-left-color: var(--ox);
+}
+.lp-frame-metric {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.lp-frame-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  text-align: center;
+  font-size: 10.5px;
+  color: var(--grey);
+}
+.lp-plate-cap {
+  font-size: 11.5px;
+  color: var(--grey);
+  line-height: 1.75;
+  border-top: 1px solid var(--rule);
+  padding-top: 11px;
+}
+.lp-result {
+  background: var(--ink);
+  color: #fff;
+  padding: 18px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.lp-result-k {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  opacity: 0.55;
+}
+.lp-result-v {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.lp-result-v span {
+  font-size: 15px;
+}
+
+/* ── 인용 ─────────────────────────────────────── */
+
+.lp-quote {
+  padding: 96px 0;
+  text-align: center;
+}
+.lp-quote p {
+  font-size: clamp(24px, 3.2vw, 40px);
+  line-height: 1.6;
+  letter-spacing: -0.02em;
+  max-width: 24ch;
+  margin: 0 auto;
+}
+.lp-quote .lp-who {
+  margin-top: 28px;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: var(--grey);
+}
+
+/* ── CTA / 푸터 ───────────────────────────────── */
+
+.lp-cta {
+  border-top: 1px solid var(--ink);
+  padding: 80px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 40px;
+}
+.lp-cta h2 {
+  font-size: clamp(28px, 3.8vw, 46px);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.lp-cta p {
+  margin: 16px 0 0;
+  font-size: 13.5px;
+  color: var(--grey);
+}
+.lp-cta-btn {
+  background: var(--ox);
+  color: #fff;
+  border: none;
+  padding: 21px 44px;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  font-family: var(--sans);
+  transition: background 0.15s;
+}
+.lp-cta-btn:hover {
+  background: var(--ink);
+}
+.lp-foot {
+  border-top: 1px solid var(--rule);
+  padding: 28px 0 44px;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  font-size: 11.5px;
+  color: var(--grey);
+}
+.lp-foot a {
+  color: var(--grey);
+  text-decoration: none;
+}
+.lp-foot a:hover {
+  color: var(--ink);
+}
+
+/* ── 하단 고정 요약 바 ───────────────────────── */
+
+.lp-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 70;
+  background: var(--ink);
+  color: #fff;
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.lp-bar.lp-bar-on {
+  transform: translateY(0);
+}
+.lp-bar .lp-wrap {
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.lp-bar-stats {
+  display: flex;
+  gap: 32px;
+  align-items: baseline;
+  overflow: hidden;
+}
+.lp-bar-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+.lp-bar-item .k {
+  font-size: 11px;
+  opacity: 0.5;
+  letter-spacing: 0.1em;
+}
+.lp-bar-item .v {
+  font-size: 16px;
+  font-weight: 700;
+}
+.lp-bar-btn {
+  background: #fff;
+  color: var(--ink);
+  border: none;
+  padding: 13px 26px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: var(--sans);
+  transition: background 0.15s;
+}
+.lp-bar-btn:hover {
+  background: var(--ox);
+  color: #fff;
+}
+
+/* ── 모달 공통 ────────────────────────────────── */
+
+.lp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(18, 18, 18, 0.72);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  animation: lp-fade 0.2s ease both;
+}
+@keyframes lp-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes lp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.lp-modal {
+  background: #fff;
+  width: 100%;
+  max-width: 520px;
+  max-height: 88vh;
+  overflow-y: auto;
+  animation: lp-rise 0.28s cubic-bezier(0.2, 0, 0.2, 1) both;
+}
+.lp-modal-head {
+  padding: 26px 30px 20px;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 2;
+}
+.lp-modal-head h3 {
+  font-size: 21px;
+  font-weight: 400;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.lp-modal-head .lp-kick {
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  color: var(--ox);
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.lp-close {
+  background: none;
+  border: none;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--grey);
+  cursor: pointer;
+  padding: 2px 6px;
+  font-family: var(--sans);
+}
+.lp-close:hover {
+  color: var(--ink);
+}
+.lp-modal-body {
+  padding: 24px 30px 30px;
+}
+
+/* 신청 폼 */
+.lp-cart {
+  background: var(--pale);
+  padding: 16px 18px;
+  margin-bottom: 22px;
+}
+.lp-cart-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 6px 0;
+  color: var(--ink-soft);
+}
+.lp-cart-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 1px solid var(--rule);
+  margin-top: 8px;
+  padding-top: 12px;
+  font-size: 13px;
+}
+.lp-cart-total b {
+  font-size: 19px;
+  font-weight: 700;
+}
+.lp-cart-empty {
+  font-size: 13px;
+  color: var(--grey);
+  line-height: 1.7;
+}
+.lp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.lp-form label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--grey);
+  margin-bottom: 7px;
+}
+.lp-form input,
+.lp-form textarea {
+  width: 100%;
+  border: 1px solid var(--rule);
+  background: #fff;
+  padding: 12px 13px;
+  font-size: 14px;
+  color: var(--ink);
+  font-family: var(--sans);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.lp-form input:focus,
+.lp-form textarea:focus {
+  border-color: var(--ink);
+}
+.lp-form textarea {
+  resize: vertical;
+  min-height: 76px;
+  line-height: 1.7;
+}
+.lp-form-err {
+  font-size: 13px;
+  color: var(--ox);
+  background: #fbf4f5;
+  padding: 10px 12px;
+  border-left: 2px solid var(--ox);
+  line-height: 1.6;
+}
+.lp-form-note {
+  font-size: 11.5px;
+  color: var(--grey);
+  line-height: 1.75;
+}
+.lp-done {
+  text-align: center;
+  padding: 30px 0 10px;
+}
+.lp-done h4 {
+  font-size: 24px;
+  font-weight: 400;
+  margin: 0 0 14px;
+}
+.lp-done p {
+  font-size: 13.5px;
+  color: var(--grey);
+  line-height: 1.9;
+  margin: 0;
+}
+
+/* 레퍼런스 모달 */
+.lp-video {
+  max-width: 420px;
+}
+.lp-video-frame {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border: none;
+  display: block;
+  background: var(--pale);
+}
+
+/* 로그인 모달 */
+.lp-auth-links {
+  margin-top: 16px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+}
+.lp-auth-links button {
+  background: none;
+  border: none;
+  color: var(--grey);
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: inherit;
+  padding: 0;
+}
+.lp-auth-links button:hover {
+  color: var(--ink);
+}
+
+/* ── 반응형 ───────────────────────────────────── */
+
+@media (max-width: 1000px) {
+  .lp-planner {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+  .lp-field {
+    position: static;
+  }
+  .lp-case {
+    grid-template-columns: 40px 1fr;
+  }
+  .lp-plate {
+    grid-column: 1 / -1;
+  }
+  .lp-deck {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+}
+
+@media (max-width: 720px) {
+  .lp-wrap {
+    padding: 0 20px;
+  }
+  .lp-hero {
+    padding: 54px 0 40px;
+  }
+  .lp-navlinks {
+    gap: 16px;
+    font-size: 12px;
+  }
+  .lp-navlinks .lp-hide-sm {
+    display: none;
+  }
+  .lp-planner {
+    padding: 28px 20px;
+    margin-top: 36px;
+  }
+  .lp-planner h2 {
+    font-size: 21px;
+    line-height: 1.55;
+  }
+  .lp-frame {
+    max-width: none;
+  }
+  .lp-sec {
+    padding-top: 64px;
+  }
+  .lp-case {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 40px 0;
+  }
+  .lp-cno {
+    padding-top: 0;
+  }
+  .lp-statrow {
+    gap: 26px;
+  }
+  .lp-stat-v {
+    font-size: 34px;
+  }
+  .lp-quote {
+    padding: 64px 0;
+  }
+  .lp-cta {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 56px 0;
+  }
+  .lp-cta-btn {
+    width: 100%;
+  }
+  .lp-foot {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .lp-bar .lp-wrap {
+    height: auto;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    gap: 12px;
+  }
+  .lp-bar-stats {
+    gap: 16px;
+  }
+  .lp-bar-item .k {
+    display: none;
+  }
+  .lp-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+  .lp-modal {
+    max-width: none;
+    max-height: 92vh;
+  }
+  .lp-modal-head,
+  .lp-modal-body {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp *,
+  .lp-bar,
+  .lp-overlay,
+  .lp-modal {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
