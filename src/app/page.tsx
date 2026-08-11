@@ -22,7 +22,8 @@ import AuthModal from "@/components/AuthModal";
 import "./landing.css";
 
 const NAV_H = 66;
-const CASES_SCROLL_GAP = 12;
+/** 네비 바로 아래 — 제목이 상단에 붙도록 */
+const CASES_SCROLL_GAP = 0;
 const HERO_SNAP_MS = 780;
 /** 애니 끝난 뒤 트랙패드 관성 무시 */
 const HERO_SNAP_COOLDOWN_MS = 320;
@@ -34,13 +35,20 @@ function prefersReducedMotion() {
   );
 }
 
+/** 「광고 유형과 기록」제목이 네비 바로 아래에 오도록 */
 function getCasesScrollTop() {
-  const el = document.getElementById("cases");
-  if (!el) return 0;
-  return Math.max(
-    0,
-    el.getBoundingClientRect().top + window.scrollY - NAV_H - CASES_SCROLL_GAP
-  );
+  const cases = document.getElementById("cases");
+  if (!cases) return 0;
+
+  // 리빌 transform 영향을 피하기 위해 섹션 기준 + 패딩으로 계산
+  const casesTop = cases.getBoundingClientRect().top + window.scrollY;
+  const casesPad = parseFloat(getComputedStyle(cases).paddingTop) || 0;
+  const shead = cases.querySelector<HTMLElement>(".lp-shead");
+  const sheadPad = shead
+    ? parseFloat(getComputedStyle(shead).paddingTop) || 0
+    : 0;
+
+  return Math.max(0, casesTop + casesPad + sheadPad - NAV_H - CASES_SCROLL_GAP);
 }
 
 /** 가속 → 감속 (ease-in-out cubic) */
@@ -389,21 +397,34 @@ export default function Home() {
               className="lp-h1 lp-serif lp-hero-anim"
               style={{ ["--d" as string]: 1 }}
             >
-              기억되는 광고 대신,
+              기억되는 컨텐츠,
               <br />
               <span className="lp-h1-line">사러 가게 만드는 광고.</span>
             </h1>
 
             <div className="lp-deck lp-hero-anim" style={{ ["--d" as string]: 2 }}>
-              <p>
-                대부분의 인플루언서 캠페인은 &lsquo;갖고 싶다&rsquo;에서 멈춥니다.
-                <br />
-                SLAM PICK은 제품의 판매처를, 신뢰성 있는 화자를 캠페인 안에 녹여냅니다.
-                <br />
-                우리는 더 높은 목표를 향해 설계합니다.
-                <br />
-                아래는 실제로 그 한 걸음이 일어난 기록입니다.
-              </p>
+              <div className="lp-pitch">
+                <p className="lp-pitch-lead">
+                  대부분의 인플루언서 캠페인은 &lsquo;갖고 싶다&rsquo;에서 멈춥니다.
+                  <br />
+                  BRAND SLAM은 캠페인 안에 이 세 가지를 녹여냅니다.
+                </p>
+                <ol className="lp-pitch-list">
+                  <li>
+                    <span className="lp-pitch-no lp-mono">01</span>
+                    <span className="lp-pitch-item">제품이 실제로 팔리는 판매처</span>
+                  </li>
+                  <li>
+                    <span className="lp-pitch-no lp-mono">02</span>
+                    <span className="lp-pitch-item">신뢰성 있는 화자</span>
+                  </li>
+                  <li>
+                    <span className="lp-pitch-no lp-mono">03</span>
+                    <span className="lp-pitch-item">사게 만드는 소비자의 심리</span>
+                  </li>
+                </ol>
+              </div>
+
               <div className="lp-stats">
                 <div className="lp-statrow">
                   {HEADLINE_STATS.map((s) => (
@@ -420,9 +441,18 @@ export default function Home() {
                   ))}
                 </div>
                 <p className="lp-stat-note">
-                  *단가와 성과 수치는 최근 집행 실적 기준이며 보장 수치가 아닙니다
+                  *성과 수치는 최근 집행 실적 기준이며 보장 수치가 아닙니다
                 </p>
               </div>
+
+              <p className="lp-pitch-close lp-serif">
+                <span className="lp-pitch-close-lead">
+                  우리는 더 높은 목표를 향해 설계합니다.
+                </span>
+                <span className="lp-pitch-close-line">
+                  아래는 실제로 그 한 걸음이 일어난 기록입니다.
+                </span>
+              </p>
             </div>
           </div>
 
@@ -447,8 +477,8 @@ export default function Home() {
           <div className="lp-shead">
             <h2>광고 유형과 기록</h2>
             <span>
-              {SLOT_TYPES.length}개 유형 · 슬롯 단위 판매 · VAT 별도 · 이번 분기 잔여{" "}
-              {TOTAL_REMAINING}슬롯
+              <strong>{SLOT_TYPES.length}개 유형 · 슬롯 단위 판매 · VAT 별도 · 이번 분기 잔여{" "}
+              {TOTAL_REMAINING}슬롯</strong>
             </span>
           </div>
 
@@ -487,9 +517,9 @@ export default function Home() {
           <p className="lp-serif">
             영상이 끝난 자리에
             <br />
-            살 곳이 남아 있어야 합니다.
+            소비자가 남아 있어야 합니다.
           </p>
-          <div className="lp-who lp-mono">SLAM PICK — SLOT MATCHING PLATFORM</div>
+          <div className="lp-who">더 높은 목표를 향해 함께 나아갑니다.</div>
         </div>
       </section>
 
@@ -504,8 +534,14 @@ export default function Home() {
               <br />
               아직 {TOTAL_REMAINING}개 남았습니다.
             </h2>
-            <p>
-              예산을 남기고 가시면 영업일 **일 내 캠페인 조합안과 크리에이터 후보를 보내드립니다.
+            <p className="lp-cta-note">
+              예산을 남겨주시면 00일
+              <sup className="lp-cta-asterisk" aria-hidden>
+                *
+              </sup>
+              내에 <br/> 캠페인 조합안과 크리에이터 후보를 보내드립니다.
+              <br />
+              <span className="lp-cta-note-foot">* 영업일 기준</span>
             </p>
           </div>
           <button className="lp-cta-btn" onClick={() => scrollTo("planner")}>
@@ -514,12 +550,12 @@ export default function Home() {
         </section>
 
         <footer className="lp-foot">
-          <span>
-            © {new Date().getFullYear()} BRAND SLAM
-          </span>
-          <span>
-            단가와 성과 수치는 최근 집행 실적 기준이며 보장 수치가 아닙니다 ·{" "}
-            <a href="mailto:BETA@slam-global.com">BETA@slam-global.com</a>
+          <span>© {new Date().getFullYear()} BRAND SLAM</span>
+          <span className="lp-foot-meta">
+            단가와 성과 수치는 최근 집행 실적 기준이며 보장 수치가 아닙니다
+            <a className="lp-foot-mail" href="mailto:BETA@slam-global.com">
+              BETA@slam-global.com
+            </a>
           </span>
         </footer>
       </div>

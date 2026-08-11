@@ -110,9 +110,9 @@ export default function BudgetPlanner({
       >
         <div className="lp-planner-toggle-copy">
           <div className="lp-planner-kicker lp-mono">START HERE</div>
-          <h2 className="lp-serif">예산을 적으면, 케이스가 조합으로 바뀝니다.</h2>
+          <h2 className="lp-serif">예산을 적으면, 케이스가 바뀝니다.</h2>
           <p className="lp-planner-lede">
-            목표를 고르고 예산을 넣으면 잔여 슬롯 안에서 집행 가능한 조합을 제안합니다.
+            목표를 고르고 예산을 넣으면 잔여 슬롯 안에서 집행 가능한 조합을 제안합니다. <br/>
             슬롯 수는 직접 조정할 수 있고, 조정한 그대로 신청됩니다.
           </p>
           <div
@@ -309,8 +309,7 @@ export default function BudgetPlanner({
               )}
 
               <p className="lp-form-note" style={{ marginTop: 14 }}>
-                예상 도달·CPM은 최근 집행 실적 평균에 기반한 추정치이며 보장 수치가
-                아닙니다.
+                예상 도달·CPM은  <br/> 최근 집행 실적 평균에 기반한 추정치이며 <strong> 보장 수치가 아닙니다.</strong>
               </p>
             </div>
           </div>
