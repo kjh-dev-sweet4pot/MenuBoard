@@ -108,7 +108,7 @@ export async function POST(req: NextRequest) {
 
   const { error } = await resend.emails.send({
     from: "SLAM PICK <onboarding@resend.dev>",
-    to: "tjswo@slam-global.com",
+    to: "BETA@slam-global.com",
     replyTo: email,
     subject: `[슬롯 신청] ${brand} · ${totalSlots}슬롯 · ${won(totalCost)}`,
     html: `

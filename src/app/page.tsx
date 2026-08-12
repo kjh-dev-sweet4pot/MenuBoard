@@ -24,9 +24,9 @@ import "./landing.css";
 const NAV_H = 66;
 /** 네비 바로 아래 — 제목이 상단에 붙도록 */
 const CASES_SCROLL_GAP = 0;
-const HERO_SNAP_MS = 780;
+const HERO_SNAP_MS = 980;
 /** 애니 끝난 뒤 트랙패드 관성 무시 */
-const HERO_SNAP_COOLDOWN_MS = 320;
+const HERO_SNAP_COOLDOWN_MS = 280;
 
 function prefersReducedMotion() {
   return (
@@ -51,9 +51,14 @@ function getCasesScrollTop() {
   return Math.max(0, casesTop + casesPad + sheadPad - NAV_H - CASES_SCROLL_GAP);
 }
 
-/** 가속 → 감속 (ease-in-out cubic) */
-function easeInOutCubic(t: number) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+/** 가속 → 긴 감속. 후반부가 더 부드럽게 착지 */
+function easeInOutSoftLand(t: number) {
+  if (t < 0.38) {
+    const x = t / 0.38;
+    return 0.32 * x * x * x;
+  }
+  const x = (t - 0.38) / 0.62;
+  return 0.32 + 0.68 * (1 - Math.pow(1 - x, 4));
 }
 
 function setScrollLock(locked: boolean) {
@@ -92,7 +97,7 @@ function animateScrollTo(
   const tick = (now: number) => {
     if (cancelled) return;
     const t = Math.min(1, (now - start) / durationMs);
-    const eased = easeInOutCubic(t);
+    const eased = easeInOutSoftLand(t);
     window.scrollTo({
       top: startY + delta * eased,
       left: 0,
@@ -367,16 +372,31 @@ export default function Home() {
             SLAM PICK
           </button>
           <div className="lp-navlinks">
-            <button className="lp-hide-sm" onClick={() => scrollTo("cases")}>
+            <button
+              className="lp-hide-sm"
+              style={{ ["--d" as string]: 0 }}
+              onClick={() => scrollTo("cases")}
+            >
               유형
             </button>
-            <button className="lp-hide-sm" onClick={() => scrollTo("cases")}>
+            <button
+              className="lp-hide-sm"
+              style={{ ["--d" as string]: 1 }}
+              onClick={() => scrollTo("cases")}
+            >
               케이스
             </button>
-            <button onClick={() => setAuthOpen(true)}>
+            <button
+              style={{ ["--d" as string]: 2 }}
+              onClick={() => setAuthOpen(true)}
+            >
               {loggedInEmail ? "내 캠페인" : "로그인"}
             </button>
-            <button className="lp-navcta" onClick={() => scrollTo("planner")}>
+            <button
+              className="lp-navcta"
+              style={{ ["--d" as string]: 3 }}
+              onClick={() => scrollTo("planner")}
+            >
               예산으로 시작하기
             </button>
           </div>
@@ -402,7 +422,7 @@ export default function Home() {
               <span className="lp-h1-line">사러 가게 만드는 광고.</span>
             </h1>
 
-            <div className="lp-deck lp-hero-anim" style={{ ["--d" as string]: 2 }}>
+            <div className="lp-deck lp-hero-anim lp-hero-late">
               <div className="lp-pitch">
                 <p className="lp-pitch-lead">
                   대부분의 인플루언서 캠페인은 &lsquo;갖고 싶다&rsquo;에서 멈춥니다.
@@ -485,6 +505,7 @@ export default function Home() {
           <CasesSection
             cart={cart}
             onAdd={addSlot}
+            inView={casesReveal.inView}
             onOpenReference={(slotType, reference) =>
               setActiveRef({ slotType, reference })
             }

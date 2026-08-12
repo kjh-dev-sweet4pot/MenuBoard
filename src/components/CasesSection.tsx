@@ -4,7 +4,10 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { Cart, Reference, SlotType, SlotTypeId } from "@/lib/menu";
 import { SLOT_TYPES, formatKRW } from "@/lib/menu";
 
-const CLOSE_MS = 560;
+/** 리스트 ↔ 상세 레이아웃 슬라이드 길이 (CSS와 맞출 것) */
+const LAYOUT_MS = 720;
+/** 목록 간 전환: 페이드 아웃 후 교체 (CSS .lp-pane-out 과 맞출 것) */
+const SWITCH_OUT_MS = 420;
 
 interface Props {
   cart: Cart;
@@ -12,6 +15,8 @@ interface Props {
   onOpenReference: (slotType: SlotType, reference: Reference) => void;
   /** 처음 펼쳐둘 유형 id. null이면 전부 접힘 */
   defaultOpenId?: SlotTypeId | null;
+  /** 부모가 섹션 진입을 알려주면 01–04 스태거 시작 */
+  inView?: boolean;
   /** 섹션 진입 애니메이션 완료 시 부모에 알림 (옵션) */
   onRevealChange?: (revealed: boolean) => void;
 }
@@ -28,27 +33,35 @@ export default function CasesSection({
   onAdd,
   onOpenReference,
   defaultOpenId = null,
+  inView = false,
   onRevealChange,
 }: Props) {
   const [openId, setOpenId] = useState<SlotTypeId | null>(defaultOpenId);
+  const [displayId, setDisplayId] = useState<SlotTypeId | null>(defaultOpenId);
+  const [paneOut, setPaneOut] = useState(false);
+  const [splitOn, setSplitOn] = useState(defaultOpenId !== null);
   const [closing, setClosing] = useState(false);
-  const [stackKey, setStackKey] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const openRafRef = useRef<number | null>(null);
+  const switchTimerRef = useRef<number | null>(null);
+  const pendingSwitchRef = useRef<SlotTypeId | null>(null);
   const detailId = useId();
 
-  const active = SLOT_TYPES.find((t) => t.id === openId) ?? null;
-  const isSplit = openId !== null;
+  const active = SLOT_TYPES.find((t) => t.id === displayId) ?? null;
 
+  /** 섹션 진입 시 lp-cases-in → CSS에서 01–04 순차 등장 */
   useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
+    if (revealed) return;
 
-    if (prefersReducedMotion()) {
+    if (prefersReducedMotion() || inView) {
       setRevealed(true);
       onRevealChange?.(true);
       return;
     }
+
+    const el = rootRef.current;
+    if (!el) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -62,118 +75,173 @@ export default function CasesSection({
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [onRevealChange]);
+  }, [inView, revealed, onRevealChange]);
+
+  useEffect(() => {
+    return () => {
+      if (openRafRef.current !== null) {
+        window.cancelAnimationFrame(openRafRef.current);
+      }
+      if (switchTimerRef.current !== null) {
+        window.clearTimeout(switchTimerRef.current);
+      }
+    };
+  }, []);
 
   const beginClose = useCallback(() => {
     if (!openId || closing) return;
+    if (switchTimerRef.current !== null) {
+      window.clearTimeout(switchTimerRef.current);
+      switchTimerRef.current = null;
+    }
+    pendingSwitchRef.current = null;
+    setPaneOut(false);
     if (prefersReducedMotion()) {
+      setSplitOn(false);
       setOpenId(null);
+      setDisplayId(null);
       setClosing(false);
-      setStackKey((k) => k + 1);
       return;
     }
     setClosing(true);
+    setSplitOn(false);
   }, [openId, closing]);
 
   useEffect(() => {
     if (!closing) return;
     const timer = window.setTimeout(() => {
       setOpenId(null);
+      setDisplayId(null);
       setClosing(false);
-      setStackKey((k) => k + 1);
-    }, CLOSE_MS);
+    }, LAYOUT_MS);
     return () => window.clearTimeout(timer);
   }, [closing]);
 
   const openCase = (id: SlotTypeId) => {
     if (closing) return;
+
+    if (
+      splitOn &&
+      displayId &&
+      displayId !== id &&
+      !prefersReducedMotion()
+    ) {
+      pendingSwitchRef.current = id;
+      setOpenId(id);
+      if (paneOut) return;
+      setPaneOut(true);
+      switchTimerRef.current = window.setTimeout(() => {
+        const next = pendingSwitchRef.current ?? id;
+        setDisplayId(next);
+        setPaneOut(false);
+        pendingSwitchRef.current = null;
+        switchTimerRef.current = null;
+      }, SWITCH_OUT_MS);
+      return;
+    }
+
     setOpenId(id);
+    setDisplayId(id);
+    if (splitOn || prefersReducedMotion()) {
+      setSplitOn(true);
+      return;
+    }
+    if (openRafRef.current !== null) {
+      window.cancelAnimationFrame(openRafRef.current);
+    }
+    openRafRef.current = window.requestAnimationFrame(() => {
+      openRafRef.current = window.requestAnimationFrame(() => {
+        setSplitOn(true);
+        openRafRef.current = null;
+      });
+    });
   };
 
   const toggle = (id: SlotTypeId) => {
     if (closing) return;
-    if (openId === id) {
+    if (openId === id && splitOn) {
       beginClose();
       return;
     }
-    setOpenId(id);
+    openCase(id);
   };
 
   return (
     <div
       ref={rootRef}
-      className={`lp-cases${revealed ? " lp-cases-in" : ""}${isSplit ? " lp-cases-split-on" : ""}${closing ? " lp-cases-closing" : ""}`}
+      className={`lp-cases${revealed ? " lp-cases-in" : ""}${splitOn ? " lp-cases-split-on" : ""}${closing ? " lp-cases-closing" : ""}`}
     >
-      {!isSplit && (
-        <div className="lp-cases-stack lp-stack-enter" key={stackKey}>
+      <div className="lp-cases-stage">
+        <div className="lp-cases-list" aria-label="광고 유형 목록">
           {SLOT_TYPES.map((t, i) => (
-            <CaseCollapsedRow
+            <CaseListItem
               key={t.id}
               slotType={t}
               quantity={cart[t.id]}
               index={i}
-              onOpen={() => openCase(t.id)}
+              active={t.id === openId && (splitOn || closing)}
+              expanded={(splitOn || closing) && openId === t.id}
+              disabled={closing}
+              controlsId={detailId}
+              onSelect={() => toggle(t.id)}
             />
           ))}
         </div>
-      )}
 
-      {isSplit && active && (
-        <div className={`lp-cases-split${closing ? " lp-cases-split-out" : ""}`}>
-          <aside className="lp-cases-rail" aria-label="광고 유형 목록">
-            {SLOT_TYPES.map((t, i) => (
-              <CaseRailItem
-                key={t.id}
-                slotType={t}
-                quantity={cart[t.id]}
-                index={i}
-                active={t.id === openId}
-                closing={closing}
-                controlsId={detailId}
-                onSelect={() => toggle(t.id)}
-              />
-            ))}
-          </aside>
-
-          <div
-            id={detailId}
-            className={`lp-cases-pane${closing ? " lp-cases-pane-out" : ""}`}
-            key={active.id}
-          >
+        {(active || closing) && active && (
+          <div id={detailId} className="lp-cases-pane">
             <CaseDetail
+              key={active.id}
               slotType={active}
               quantity={cart[active.id]}
               closing={closing}
+              switchIn={splitOn}
+              fadingOut={paneOut}
               onAdd={() => onAdd(active)}
               onOpenReference={(ref) => onOpenReference(active, ref)}
               onClose={beginClose}
             />
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
 
-function CaseCollapsedRow({
+function CaseListItem({
   slotType: t,
   quantity,
   index,
-  onOpen,
+  active,
+  expanded,
+  disabled,
+  controlsId,
+  onSelect,
 }: {
   slotType: SlotType;
   quantity: number;
   index: number;
-  onOpen: () => void;
+  active: boolean;
+  expanded: boolean;
+  disabled: boolean;
+  controlsId: string;
+  onSelect: () => void;
 }) {
   const soldOut = t.remainingSlots === 0;
 
   return (
     <article
-      className="lp-case lp-case-collapsed"
+      className={`lp-case lp-case-collapsed${active ? " lp-case-on" : ""}`}
       style={{ ["--i" as string]: index }}
     >
-      <button type="button" className="lp-case-row" onClick={onOpen}>
+      <button
+        type="button"
+        className="lp-case-row"
+        aria-expanded={expanded}
+        aria-controls={controlsId}
+        disabled={disabled}
+        onClick={onSelect}
+      >
         <span className="lp-cno lp-mono">{t.no}</span>
         <span className="lp-case-row-main">
           <h3 className="lp-serif">
@@ -201,66 +269,10 @@ function CaseCollapsedRow({
           </span>
         </span>
         <span className="lp-case-chevron" aria-hidden>
-          +
+          {expanded ? "−" : "+"}
         </span>
       </button>
     </article>
-  );
-}
-
-function CaseRailItem({
-  slotType: t,
-  quantity,
-  index,
-  active,
-  closing,
-  controlsId,
-  onSelect,
-}: {
-  slotType: SlotType;
-  quantity: number;
-  index: number;
-  active: boolean;
-  closing: boolean;
-  controlsId: string;
-  onSelect: () => void;
-}) {
-  const soldOut = t.remainingSlots === 0;
-
-  return (
-    <button
-      type="button"
-      className={`lp-rail-item${active ? " lp-rail-item-on" : ""}`}
-      style={{ ["--i" as string]: index }}
-      aria-expanded={active}
-      aria-controls={controlsId}
-      disabled={closing}
-      onClick={onSelect}
-    >
-      <span className="lp-rail-item-top">
-        <span className="lp-cno lp-mono">{t.no}</span>
-        <span className="lp-case-chevron" aria-hidden>
-          {active ? "−" : "+"}
-        </span>
-      </span>
-      <h3 className="lp-serif">
-        {t.headline.map((line, i) => (
-          <span key={i}>
-            {line}
-            {i < t.headline.length - 1 && <br />}
-          </span>
-        ))}
-      </h3>
-      <span className="lp-cen lp-mono">
-        {t.name} — {t.nameEn}
-      </span>
-      <span className="lp-rail-meta">
-        <span className={soldOut ? "lp-soldout" : "lp-ox"}>
-          {soldOut ? "마감" : `잔여 ${t.remainingSlots}`}
-        </span>
-        {quantity > 0 && <span className="lp-incart">선택 {quantity}</span>}
-      </span>
-    </button>
   );
 }
 
@@ -268,6 +280,8 @@ function CaseDetail({
   slotType: t,
   quantity,
   closing,
+  switchIn,
+  fadingOut,
   onAdd,
   onOpenReference,
   onClose,
@@ -275,17 +289,22 @@ function CaseDetail({
   slotType: SlotType;
   quantity: number;
   closing: boolean;
+  switchIn?: boolean;
+  fadingOut?: boolean;
   onAdd: () => void;
   onOpenReference: (ref: Reference) => void;
   onClose: () => void;
 }) {
   const [recordsOpen, setRecordsOpen] = useState(true);
+  const [fromSwitch] = useState(!!switchIn);
   const recordsId = useId();
   const soldOut = t.remainingSlots === 0;
   const maxed = quantity >= t.remainingSlots;
 
   return (
-    <div className={`lp-case-detail-inner${closing ? " lp-detail-out" : ""}`}>
+    <div
+      className={`lp-case-detail-inner${closing ? " lp-detail-out" : ""}${fromSwitch ? " lp-pane-switch" : ""}${fadingOut ? " lp-pane-out" : ""}`}
+    >
       <div className="lp-pane-head lp-anim-child" style={{ ["--j" as string]: 0 }}>
         <div>
           <div className="lp-cno lp-mono">{t.no}</div>

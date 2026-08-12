@@ -189,7 +189,7 @@ export const SLOT_TYPES: SlotType[] = [
     name: "시딩 콘텐츠",
     nameEn: "TIERED INFLUENCER SEEDING",
     body:
-      "현지 크리에이터에게 제품과 함께 OWM \n 매대 진열 사진·매장 영상을 제공하고,\n" +
+      "현지 크리에이터에게 제품과 함께 \nOWM 매대 진열 사진·매장 영상을 제공하고,\n" +
       "마지막 CTA를 'OWM에서 구매하기'로 연결합니다. \n 현지 시딩의 바이럴 도달에 명확한 구매 목적지를 결합해 \n" +
       "'보고 끝'이 아니라 '보고 사러 간다'는 행동 전환을 만듭니다.",
     unitPrice: 450_000,
